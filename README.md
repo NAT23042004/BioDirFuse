@@ -18,11 +18,26 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-### Environment — OS × hardware matrix
+### Install dependencies (Linux / macOS)
 
-Pick **one** row and run its `uv sync` command. `cpu` and `cu121` are mutually
-exclusive PyTorch builds (declared as conflicting extras in `pyproject.toml`),
-so `uv` will refuse to install both at once.
+On Unix the `bash/` scripts are the intended path. `bash/setup.sh` wraps `uv sync`
+— pass the PyTorch extra(s) to install (defaults to CPU):
+
+```bash
+bash bash/setup.sh             # CPU — any Unix, incl. macOS
+bash bash/setup.sh cu121       # GPU — CUDA 12.1
+bash bash/setup.sh cu121 dev   # GPU + dev tools (pytest, ruff)
+```
+
+**Windows-native** has no bash — run the equivalent `uv sync` command directly
+(see the matrix below).
+
+### Environment — OS × hardware matrix (what `setup.sh` runs)
+
+These are the `uv sync` commands `bash/setup.sh` runs under the hood, and the path
+to use directly on Windows-native. `cpu` and `cu121` are mutually exclusive PyTorch
+builds (declared as conflicting extras in `pyproject.toml`), so `uv` will refuse to
+install both at once.
 
 | OS + hardware | Command | Notes |
 |---|---|---|
@@ -48,10 +63,8 @@ Verify GPU availability after install:
 uv run python -c "import torch; print(torch.cuda.is_available())"
 ```
 
-> `bash bash/setup.sh` still exists as a thin Unix convenience shim
-> (`exec uv sync --extra cpu`), but `uv sync` above is the supported,
-> cross-OS way to set up the environment — including Windows-native, which
-> the old shell script never covered.
+> `bash bash/setup.sh [extra...]` (above) just wraps these `uv sync` commands for
+> Unix. On Windows-native, run `uv sync` directly — it is the cross-OS equivalent.
 
 ### Environment variables
 
@@ -109,12 +122,22 @@ Training metrics (MRR, Hits@K, MAP) are logged to TensorBoard — view them with
 ## Data
 
 ```bash
-uv run python download_datasets.py
+bash bash/download_datasets.sh
 ```
 
 This downloads the Disease-Gene, Protein-Chemical, and UMLS datasets from the
-Hugging Face Hub into `data/`. The **mock** dataset used by the quick start
-(`data/mock/`) is already bundled in the repository — no download needed for it.
+Hugging Face Hub into `data/` **and reorganizes them into the layout the configs
+expect** — the background-KG files are moved from `facts/` to `background_knowledge/`.
+Running the underlying `uv run download_datasets.py` alone is **not** enough: it
+leaves the fact files under `facts/`, which the per-dataset configs do not reference.
+
+The **mock** dataset used by the quick start (`data/mock/`) is already bundled — no
+download needed for it.
+
+> **Windows-native** has no bash. Run `uv run python download_datasets.py`, then
+> perform the reorg the script does: move `data/Disease-Gene/facts/` and
+> `data/Protein-Chemical/facts/` to `background_knowledge/` in each dataset, and
+> `data/umls/facts.txt` → `data/umls/background_knowledge/facts.txt`. Or use WSL / Git Bash.
 
 PharmGKB has its own acquisition + split pipeline (Unix `bash/` scripts,
 author-only — see `bash/setup_pharmgkb.sh`).
