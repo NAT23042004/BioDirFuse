@@ -2,6 +2,15 @@
 
 Knowledge graph completion for biomedical link prediction (Disease-Gene, Protein-Chemical, UMLS). This repository implements the **BioDirFuse** architecture, an enhanced version of the original BioGraphFusion model with Direction-aware Query-Attention Propagation (DQAP) and gated tail-aware relation refinement (GateFusion).
 
+## Demo
+
+A walkthrough of the interactive case-study explorer — ranking candidates for an
+`(entity, relation)` query and stepping through the attention-weighted reasoning path:
+
+https://github.com/user-attachments/assets/ed3c588f-7a1e-41ef-93ef-9b1a1af043cc
+
+Prefer to try it yourself? **[Open the live demo on Hugging Face Spaces](https://huggingface.co/spaces/NATSTAN/biodirfuse-explorer)**.
+
 ## Setup
 
 ### Prerequisites
