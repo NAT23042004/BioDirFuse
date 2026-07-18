@@ -93,6 +93,11 @@ def resolve_checkpoint(spec: DatasetSpec) -> str | None:
             repo_id=_env(spec.env_prefix, "HF_REPO"),
             filename=_env(spec.env_prefix, "HF_FILENAME"),
             repo_type=_env(spec.env_prefix, "HF_REPO_TYPE") or "model",
+            # Download public checkpoints anonymously by default. A stray/expired ambient
+            # HF_TOKEN (or an OAuth token on a Space) otherwise gets sent and fails signature
+            # verification, making even a *public* repo return "Repository Not Found". Set
+            # CASE_STUDY[_<KEY>]_HF_TOKEN to opt into an explicit token for private repos.
+            token=_env(spec.env_prefix, "HF_TOKEN") or os.getenv("CASE_STUDY_HF_TOKEN") or False,
         )
     if spec.key == "disgenet":
         bare = os.getenv("CASE_STUDY_CHECKPOINT")
@@ -107,6 +112,7 @@ def resolve_checkpoint(spec: DatasetSpec) -> str | None:
                 repo_id=repo,
                 filename=filename,
                 repo_type=os.getenv("CASE_STUDY_HF_REPO_TYPE") or "model",
+                token=os.getenv("CASE_STUDY_HF_TOKEN") or False,
             )
     return None
 

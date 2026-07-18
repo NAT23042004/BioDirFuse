@@ -90,12 +90,16 @@ def test_resolve_checkpoint_hf_download_is_lazy(monkeypatch):
     monkeypatch.setenv("CASE_STUDY_MOCK_HF_FILENAME", "m.pt")
     calls = {}
 
-    def fake_download(repo_id, filename, repo_type="model"):
+    def fake_download(repo_id, filename, repo_type="model", token=None):
         calls["args"] = (repo_id, filename, repo_type)
+        calls["token"] = token
         return "/downloaded/m.pt"
 
     monkeypatch.setattr("huggingface_hub.hf_hub_download", fake_download)
     assert resolve_checkpoint(MOCK) == "/downloaded/m.pt"
+    # Public checkpoints download anonymously (token=False) unless CASE_STUDY_HF_TOKEN is set,
+    # so a bad ambient HF_TOKEN can't break a public repo.
+    assert calls["token"] is False
     assert calls["args"] == ("user/repo", "m.pt", "model")
 
 

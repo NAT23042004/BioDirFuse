@@ -200,10 +200,18 @@ appears in the dropdown only once its checkpoint is configured). For dataset
 | `CASE_STUDY_<KEY>_HF_FILENAME` | checkpoint filename within that repo |
 | `CASE_STUDY_<KEY>_CONFIG` | config path. `MOCK` defaults to the loadable `configs/mock/template.yaml`; the real datasets default to their **redacted** `configs/<dataset>/default.yaml` skeleton, so set this to a filled-in config that matches your checkpoint. |
 | `CASE_STUDY_<KEY>_CHECKPOINT` | local checkpoint path (alternative to the HF vars) |
+| `CASE_STUDY_<KEY>_HF_TOKEN` | (optional) explicit token for a **private** checkpoint repo; public repos download anonymously — leave unset |
 
 `CASE_STUDY_DEVICE` (default `cpu`) is global. For backward compatibility,
 `disgenet` also accepts the bare `CASE_STUDY_CONFIG` / `CASE_STUDY_CHECKPOINT`
 / `CASE_STUDY_HF_REPO` / `CASE_STUDY_HF_FILENAME`.
+
+> **Public checkpoints are downloaded anonymously.** Do **not** leave a stale or
+> invalid `HF_TOKEN` secret (or an enabled but broken OAuth login) on the Space —
+> an invalid token is sent with the request and makes even a *public* repo fail with
+> `Repository Not Found` / `OAuth token signature verification failed`. Set
+> `CASE_STUDY_HF_TOKEN` (global) or `CASE_STUDY_<KEY>_HF_TOKEN` only for **private**
+> checkpoint repos.
 
 > The demo's curated PharmGKB literature evidence reads
 > `data/pharmgkb/raw/relationships.tsv` (part of the author-only PharmGKB
