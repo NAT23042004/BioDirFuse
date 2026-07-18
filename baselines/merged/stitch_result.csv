@@ -1,0 +1,13 @@
+Dim,Method,Module,Config,Split,MRR,H@1,H@3,H@10,H@50,MAP@1,MAP@3,MAP@10,MAP@50
+200,CompGCN,GNN,"dim=200,loop=lcwa,loss=crossentropy,lr=0.01,epochs=500,seed=2024",Test,0.3803,0.2517,0.4710,0.6187,0.7140,0.1064,0.2672,0.4848,0.6294
+200,ComplEx,KGE,"dim=200,loop=lcwa,loss=crossentropy,lr=0.5,epochs=500,seed=2024",Test,0.3121,0.2240,0.3514,0.4883,0.6451,0.0790,0.1831,0.3577,0.5795
+32,ComplEx,KGE,"dim=32,loop=lcwa,loss=crossentropy,lr=0.5,epochs=500,seed=2024",Test,0.4685,0.3756,0.5256,0.6373,0.7543,0.1781,0.3101,0.4523,0.6110
+200,CP-N3,KGE,"dim=200,loop=lcwa,loss=crossentropy,lr=0.5,epochs=500,seed=2024",Test,0.4228,0.3276,0.4766,0.5979,0.7461,0.1090,0.2399,0.4149,0.6536
+200,DistMult,KGE,"dim=200,loop=lcwa,loss=crossentropy,lr=0.01,epochs=500,seed=2024",Test,0.3704,0.2864,0.4051,0.5303,0.6724,0.0951,0.2086,0.3855,0.5811
+32,DistMult,KGE,"dim=32,loop=lcwa,loss=crossentropy,lr=0.01,epochs=500,seed=2024",Test,0.4288,0.3505,0.4658,0.5767,0.6729,0.1118,0.2330,0.4126,0.5650
+200,RGCN,GNN,"dim=200,loop=lcwa,loss=crossentropy,lr=0.01,epochs=200,seed=2024",Test,0.5170,0.4476,0.5607,0.6317,0.7140,0.2015,0.3148,0.4279,0.5556
+200,RotatE,KGE,"dim=200,loop=slcwa,loss=nssa,lr=0.005,epochs=500,seed=2024",Test,0.4131,0.3098,0.4532,0.6226,0.7972,0.1229,0.2730,0.4866,0.7219
+32,RotatE,KGE,"dim=32,loop=slcwa,loss=nssa,lr=0.005,epochs=500,seed=2024",Test,0.4160,0.3003,0.4766,0.6499,0.7916,0.1165,0.2734,0.5182,0.7151
+200,TransE,KGE,"dim=200,loop=slcwa,loss=nssa,lr=0.01,epochs=500,seed=2024",Test,0.1472,0.0776,0.1577,0.2873,0.5108,0.0406,0.0914,0.2108,0.4693
+32,TransE,KGE,"dim=32,loop=slcwa,loss=nssa,lr=0.01,epochs=500,seed=2024",Test,0.2744,0.1963,0.2890,0.4363,0.6798,0.0627,0.1337,0.2946,0.6257
+64,ULTRA (0-shot),Foundation,"ckpt=ultra_4g.pth,zero-shot,seed=2024",Test,0.6128,0.5771,0.6248,0.6711,0.7825,0.2640,0.3134,0.3771,0.5482

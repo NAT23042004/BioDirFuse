@@ -1,0 +1,58 @@
+# BioDirFuse — STITCH (Protein–Chemical) configuration skeleton.
+#
+# Dataset wiring is provided; the tuned model/trainer hyperparameters are
+# intentionally NOT shipped (see the README). Replace every <SET_ME> with the
+# value for the run you want to reproduce. Every field is documented inline in
+# configs/template.yaml. Fetch the data first: `uv run python download_datasets.py`.
+
+pipeline:
+  data_loader:
+    dataset: "stitch"
+    data_path: "data/Protein-Chemical"
+    BKG_list:
+      - "background_knowledge/disease-drug.txt"
+      - "background_knowledge/disease-gene.txt"
+    max_BKG_triples: 10000
+    fact_ratio: 0.92
+    training_protocol: "forward"
+    evaluation_protocol: "forward"
+
+  model:
+    hidden_dimension: <SET_ME>
+    attention_dimension: <SET_ME>
+    relation_embedding_dimension: <SET_ME>
+    number_of_layers: <SET_ME>
+    number_of_nodes_topk: <SET_ME>
+    number_of_edges_topk: <SET_ME>
+    tau: <SET_ME>
+    dropout: <SET_ME>
+    activation_function: <SET_ME>
+    gate: <SET_ME>
+    Lambda: <SET_ME>
+    use_gated_fusion: <SET_ME>
+    refinement_cell: <SET_ME>
+    use_dqap: <SET_ME>
+    use_n3_regularization: <SET_ME>
+    regularization_weight: <SET_ME>
+    initial_size: <SET_ME>
+
+  trainer:
+    learning_rate: <SET_ME>
+    decay_rate: <SET_ME>
+    weight_decay: <SET_ME>
+    batch_size: <SET_ME>
+    eval_batch_size: <SET_ME>
+    optimizer: <SET_ME>
+    scheduler: <SET_ME>
+    use_amp: <SET_ME>
+    save_dir: "results"
+    device: "cuda"
+    min_val_mrr: <SET_ME>
+    num_epochs: <SET_ME>
+    eval_interval: 1
+    seed: <SET_ME>
+
+  preprocess:
+    llm:
+      temperature: 0.0
+      top_p: 0.9

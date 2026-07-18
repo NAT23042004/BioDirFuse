@@ -1,0 +1,13 @@
+# Hugging Face Space runtime (inference + visualization only).
+# app.py adds ./src to sys.path, so the `biodirfuse` package is imported without an
+# editable install -- this avoids pulling training-only deps (litellm,
+# tensorboard) declared in pyproject.toml.
+torch==2.1.0
+gradio==6.14.0
+numpy==1.26.4
+scipy==1.13.1
+pyyaml
+pydantic>=2.12.5
+loguru
+tqdm
+huggingface_hub

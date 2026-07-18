@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv
+uv.lock
+
+# Build
+dist/
+build/
+
+# Models & checkpoints
+*.pt
+*.ckpt
+checkpoints/
+
+# Results & logs
+results/
+logs/
+*.log
+
+# Data (large files, keep schema docs but not raw data)
+!data/.gitkeep
+.cache/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+
+# Pytest
+.pytest_cache/
+.coverage
+
+
+# Environment variables
+.env
+
+code/
+
+# uv
+uv.lock
+
+# Report
+report/
+
+# Audits
+audits/
+
+# Kiro spec-driven workflow
+.kiro/
+
+# Reference implementations (local only, not part of deliverable)
+code_references/
+# Track B refined runs (isolated from frozen submission numbers)
+results_trackb/
+

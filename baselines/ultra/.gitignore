@@ -1,0 +1,6 @@
+# Cloned upstream repo (carries its own ckpts/ + staged kg-datasets/), isolated venv,
+# and caches — all reproducible from setup.sh + prepare_data.py. Keep results/.
+ULTRA/
+.venv-ultra/
+__pycache__/
+*.pyc

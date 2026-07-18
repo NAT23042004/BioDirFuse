@@ -1,0 +1,105 @@
+# Baseline configuration. `model` is stamped per bundle by build_bundles.py
+# (TransE / DistMult / ComplEx / RotatE / CompGCN). run.py selects that model's
+# entry from `recipes` below and merges: defaults <- recipes[model] <- datasets[ds]
+# <- CLI flags.
+model: TransE
+
+defaults:
+  dim: 200                 # also sweep dim=32 (BioDirFuse's hidden_dimension) via --dim 32
+  epochs: 500
+  batch_size: 256
+  eval_batch_size: 128
+  seed: 2024
+  device: cuda
+  create_inverse_triples: false   # forward-only scored relations; CompGCN overrides to true
+  early_stopping:
+    frequency: 25
+    patience: 6
+    relative_delta: 0.0005
+    metric: inverse_harmonic_mean_rank   # PyKEEN's name for MRR (early-stop signal only)
+
+# Canonical per-model training recipe — there is no single fair recipe across model
+# families, so each uses its standard setup (verified on UMLS):
+#   * Translational (TransE, RotatE): SLCWA + self-adversarial NSSA loss + many negs.
+#   * Semantic-matching (DistMult, ComplEx) + CompGCN: LCWA (1-vs-all) + cross-entropy
+#     with Lp (N3) regularization.
+# ComplEx has 2x DistMult's parameters and overfits very small graphs (e.g. UMLS,
+# 1321 train triples) — Adagrad + strong reg is its least-bad setting there; it
+# behaves normally on the larger datasets. Tune lr/reg per dataset if needed.
+recipes:
+  TransE:
+    training_loop: slcwa
+    optimizer: Adam
+    lr: 0.01
+    loss: nssa
+    loss_kwargs: {margin: 9.0, adversarial_temperature: 1.0}
+    num_negs_per_pos: 50
+  RotatE:
+    training_loop: slcwa
+    optimizer: Adam
+    lr: 0.005
+    loss: nssa
+    loss_kwargs: {margin: 9.0, adversarial_temperature: 1.0}
+    num_negs_per_pos: 50
+  DistMult:
+    training_loop: lcwa
+    optimizer: Adam
+    lr: 0.01
+    loss: crossentropy
+    regularizer: lp
+    regularizer_kwargs: {weight: 1.0e-6, p: 3.0}
+    label_smoothing: 0.1
+  ComplEx:
+    training_loop: lcwa
+    optimizer: Adagrad
+    lr: 0.5
+    loss: crossentropy
+    regularizer: lp
+    regularizer_kwargs: {weight: 0.1, p: 3.0}
+    label_smoothing: 0.1
+  CompGCN:
+    training_loop: lcwa
+    optimizer: Adam
+    lr: 0.01
+    loss: crossentropy
+    label_smoothing: 0.1
+    create_inverse_triples: true   # PyKEEN's CompGCN requires inverse triples for message passing
+  CPN3:                            # CP-N3: Canonical Polyadic + N3 (Lp p=3) reg — BioDirFuse's phi_CP scorer
+    training_loop: lcwa
+    optimizer: Adagrad
+    lr: 0.5                         # tuned on UMLS val (like ComplEx); lr 0.1 badly undertrains CP
+    loss: crossentropy
+    label_smoothing: 0.1
+    create_inverse_triples: true   # CP needs reciprocal relations to train (Lacroix 2018)
+    # rank=1 => classic vector CP; N3 attached inside CPN3 (custom_models.py) since
+    # PyKEEN's stock CP exposes no top-level `regularizer` hook. UMLS val: MRR ~0.92.
+    model_kwargs: {rank: 1, regularizer: lp, regularizer_kwargs: {p: 3.0, weight: 0.1}}
+    method_label: CP-N3            # paper-facing Method column (model/filename stay "cpn3")
+  RGCN:                            # Relational GCN (GNN encoder + DistMult decoder)
+    training_loop: lcwa
+    optimizer: Adam
+    lr: 0.01
+    loss: crossentropy
+    label_smoothing: 0.1
+    regularizer: lp
+    regularizer_kwargs: {weight: 1.0e-6, p: 3.0}
+    epochs: 200
+    # NB: unlike CompGCN, PyKEEN's RGCN builds inverse edges INTERNALLY and requires a
+    # factory WITHOUT them -> keep create_inverse_triples at the default false.
+    # PyKEEN's RGCN caches enriched node reps; the early-stopping evaluator runs under
+    # torch.inference_mode, poisoning that cache ("inference tensors cannot be saved for
+    # backward" on the next train step). RGCN exposes no cache toggle, and recomputing
+    # every batch is far too slow on the big graphs, so we disable early stopping and
+    # train a fixed budget (edge_dropout 0.4 + N3 reg keep it regularized).
+    early_stopping: {}
+
+# Per-dataset overrides (empty = use the model recipe above).
+# LCWA training scores each batch against ALL entities, so GPU memory scales with
+# batch_size x num_entities. The big-entity datasets (disgenet 28k, pharmgkb 12.5k,
+# stitch 10k entities) use a smaller batch so models fit — and can run concurrently —
+# on a 24 GB GPU. UMLS (135 entities) keeps the default.
+datasets:
+  umls: {}
+  disgenet: {batch_size: 128, eval_batch_size: 64}
+  stitch: {batch_size: 128, eval_batch_size: 64}
+  pharmgkb: {batch_size: 128, eval_batch_size: 64}

@@ -1,0 +1,4 @@
+__base__: "template.yaml"
+pipeline:
+  model:
+    use_dqap: False

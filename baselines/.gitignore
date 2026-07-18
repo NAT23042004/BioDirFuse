@@ -1,0 +1,31 @@
+# Generated bundles — reproducible from _template/ via build_bundles.py (do not commit).
+/transe/
+/distmult/
+/complex/
+/rotate/
+/compgcn/
+/cpn3/
+/rgcn/
+
+# ULTRA bundle: keep the integration code (ultra_run.py, ultra_adapter.py,
+# prepare_data.py, run.sh, setup.sh, config) + results, but drop the heavy/regenerable
+# bits (the cloned ULTRA repo, its venv, JIT caches, logs — all rebuilt by setup.sh).
+/ultra/ULTRA/
+/ultra/.venv-ultra
+/ultra/__pycache__/
+/ultra/*.log
+
+# Environments / caches
+.venv/
+.shared-venv/
+__pycache__/
+*.pyc
+
+# The root .gitignore ignores uv.lock globally; the template's lock MUST be committed
+# so the VPS gets reproducible resolution (see PLAN.md).
+!_template/uv.lock
+/pyproject.toml
+/uv.lock
+
+# collected results live in merged/ (committed as the report-ready deliverable)
+_template/results/

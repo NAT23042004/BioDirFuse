@@ -1,0 +1,48 @@
+pipeline:
+  data_loader:
+    dataset: mock
+    data_path: data/mock
+    max_BKG_triples: -1
+    fact_ratio: 0.96
+    enable_remove_1hop_edges: False
+    BKG_list: null
+
+  model:
+    hidden_dimension: 32
+    attention_dimension: 32
+    relation_embedding_dimension: 32
+    number_of_layers: 2
+    number_of_nodes_topk: 5
+    number_of_edges_topk: 5
+    tau: 0.5
+    dropout: 0.1
+    activation_function: relu
+    gate: LSTM
+    Lambda: 1e-3
+    use_gated_fusion: False
+    refinement_cell: LSTMCell
+    use_dqap: False
+    use_n3_regularization: True
+    regularization_weight: 1e-3
+    initial_size: 1e-3
+
+  trainer:
+    learning_rate: 1e-3
+    decay_rate: 0.999
+    weight_decay: 1e-5
+    batch_size: 2
+    eval_batch_size: 2
+    optimizer: Adam
+    scheduler: exp
+    use_amp: False
+    save_dir: results
+    device: cuda
+    min_val_mrr: 0.0
+    num_epochs: 3
+    eval_interval: 1
+    seed: 1234
+
+  preprocess:
+    llm:
+      temperature: 0.0
+      top_p: 0.9

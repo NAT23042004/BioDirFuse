@@ -1,0 +1,4 @@
+disease2 disease_gene gen1
+gen1 gene_interacts_with gen3
+gen3 gene_drug drug1
+gen4 drug_treats_disease disease1

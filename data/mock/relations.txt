@@ -1,0 +1,4 @@
+disease_gene
+gene_drug
+gene_interacts_with
+drug_treats_disease

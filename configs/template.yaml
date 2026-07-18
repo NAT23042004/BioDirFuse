@@ -1,0 +1,53 @@
+# BioDirFuse quick-run template. Runs on the bundled mock dataset out of the box:
+#   uv run biodirfuse-train --config configs/template.yaml --num-epochs 1
+# To reproduce a real dataset, copy this file, point `data`/paths at that dataset,
+# and set the hyperparameters (the tuned per-dataset configs are intentionally not shipped).
+
+pipeline:
+  data_loader:
+    dataset: mock                      # dataset name; matches the folder under data/
+    data_path: data/mock               # path to the dataset directory (relative to repo root)
+    max_BKG_triples: -1                # cap on background-KG triples to load; -1 = no cap
+    fact_ratio: 0.96                   # fraction of KG triples kept as usable facts (vs. held out)
+    enable_remove_1hop_edges: False    # if True, remove direct 1-hop edges between query nodes
+    BKG_list: null                     # optional explicit list of background KGs to use; null = all available
+
+  model:
+    hidden_dimension: 32               # size of hidden node/edge representations
+    attention_dimension: 32            # size of the attention projection
+    relation_embedding_dimension: 32   # size of relation embeddings
+    number_of_layers: 2                # number of GNN message-passing layers
+    number_of_nodes_topk: 5            # top-k nodes kept per expansion step
+    number_of_edges_topk: 5            # top-k edges kept per expansion step
+    tau: 0.5                           # temperature for attention/gating softmax
+    dropout: 0.1                       # dropout probability applied in the model
+    activation_function: relu          # activation used in feed-forward/GNN layers
+    gate: LSTM                         # gating mechanism type (e.g. LSTM)
+    Lambda: 1e-3                       # regularization coefficient for the gating/fusion term
+    use_gated_fusion: False            # enable the gated-fusion module
+    refinement_cell: LSTMCell          # recurrent cell used for iterative refinement
+    use_dqap: False                    # enable the DQAP (dynamic query-aware pruning) module
+    use_n3_regularization: True        # enable N3 tensor-factorization regularization
+    regularization_weight: 1e-3        # weight of the N3 regularization term
+    initial_size: 1e-3                 # initial scale for embedding weight initialization
+
+  trainer:
+    learning_rate: 1e-3                # optimizer learning rate
+    decay_rate: 0.999                  # multiplicative LR decay rate per scheduler step
+    weight_decay: 1e-5                 # L2 weight decay applied by the optimizer
+    batch_size: 2                      # training batch size (queries per batch)
+    eval_batch_size: 2                 # evaluation batch size
+    optimizer: Adam                    # optimizer algorithm
+    scheduler: exp                     # learning-rate scheduler type
+    use_amp: False                     # enable automatic mixed precision training
+    save_dir: results                  # directory where checkpoints/logs are written (overridable via --save-dir)
+    device: cuda                       # cuda; auto-falls-back to CPU if unavailable (or set to cpu)
+    min_val_mrr: 0.0                   # minimum validation MRR required before checkpointing "best"
+    num_epochs: 3                      # number of training epochs (overridable via --num-epochs)
+    eval_interval: 1                   # run evaluation every N epochs
+    seed: 1234                         # random seed for reproducibility
+
+  preprocess:
+    llm:
+      temperature: 0.0                 # LLM sampling temperature used during preprocessing
+      top_p: 0.9                       # LLM nucleus-sampling top-p used during preprocessing
