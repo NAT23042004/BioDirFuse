@@ -80,10 +80,14 @@ addopts = "-v --tb=short"
  
 [tool.uv]
 conflicts = [[{ extra = "cpu" }, { extra = "cu121" }]]
-find-links = ["https://data.pyg.org/whl/torch-2.1.0+cu121.html"]
 
+# Fallback ONLY. torch-scatter installs from the prebuilt PyG wheel (pyg-cu121 index
+# below), so it normally never compiles. If a source build is somehow triggered, pin
+# torch==2.1.0 (+ numpy) so the build env doesn't pull a newer torch whose CUDA build
+# mismatches the system toolkit. NOTE: a source build still needs the system CUDA
+# toolkit to match torch's CUDA (12.1) exactly — use the wheel instead.
 [tool.uv.extra-build-dependencies]
-torch-scatter = ["torch", "setuptools<60", "wheel"]
+torch-scatter = ["torch==2.1.0", "numpy", "setuptools<60", "wheel"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -95,8 +99,20 @@ name = "pytorch-cu121"
 url = "https://download.pytorch.org/whl/cu121"
 explicit = true
 
+# Prebuilt PyG wheels (torch-scatter) for torch 2.1.0 + CUDA 12.1. A "flat" (find-links
+# style) HTML index of wheels — using it avoids compiling torch-scatter, which otherwise
+# requires the system CUDA toolkit to exactly match torch's CUDA version.
+[[tool.uv.index]]
+name = "pyg-cu121"
+url = "https://data.pyg.org/whl/torch-2.1.0+cu121.html"
+format = "flat"
+explicit = true
+
 [tool.uv.sources]
 torch = [
   { index = "pytorch-cpu", extra = "cpu" },
   { index = "pytorch-cu121", extra = "cu121" },
+]
+torch-scatter = [
+  { index = "pyg-cu121", extra = "cu121" },
 ]

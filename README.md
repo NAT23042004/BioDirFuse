@@ -19,6 +19,11 @@ Prefer to try it yourself? **[Open the live demo on Hugging Face Spaces](https:/
 - **[uv](https://docs.astral.sh/uv/)** for dependency and environment management.
 - ~40 MB for datasets; a GPU is recommended for full training but CPU works for
   the bundled mock quick-run and inference.
+- **GPU (`cu121`) targets CUDA 12.1.** `torch` and `torch-scatter` install as
+  **prebuilt CUDA 12.1 wheels** (no local compilation), so you only need an NVIDIA
+  driver supporting the CUDA 12.1+ runtime — any CUDA 12.x driver works (e.g. a
+  CUDA 12.6 host is fine). The CUDA **toolkit** does not need to be installed and its
+  version does not need to match.
 
 ```bash
 # install uv if needed (macOS/Linux)
