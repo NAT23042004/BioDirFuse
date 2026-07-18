@@ -14,6 +14,9 @@ dependencies = [
     "tensorboard>=2.20.0",
     "huggingface-hub>=1.8.0",
     "litellm>=1.83.0",
+    # Dataset acquisition (bash/download_datasets.sh -> scripts/preprocessing/pharmgkb/*).
+    "pandas>=2.0",
+    "requests>=2.31",
 ]
 
 [project.scripts]

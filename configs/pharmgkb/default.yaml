@@ -3,7 +3,7 @@
 # Dataset wiring is provided; the tuned model/trainer hyperparameters are
 # intentionally NOT shipped (see the README). Replace every <SET_ME> with the
 # value for the run you want to reproduce. Every field is documented inline in
-# configs/template.yaml. PharmGKB acquisition is author-only (bash/setup_pharmgkb.sh).
+# configs/template.yaml. Get the data with: bash bash/download_datasets.sh
 
 pipeline:
   data_loader:

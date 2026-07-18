@@ -121,26 +121,28 @@ Training metrics (MRR, Hits@K, MAP) are logged to TensorBoard — view them with
 
 ## Data
 
+One script downloads and prepares **all four** datasets into `data/`:
+
 ```bash
 bash bash/download_datasets.sh
 ```
 
-This downloads the Disease-Gene, Protein-Chemical, and UMLS datasets from the
-Hugging Face Hub into `data/` **and reorganizes them into the layout the configs
-expect** — the background-KG files are moved from `facts/` to `background_knowledge/`.
-Running the underlying `uv run download_datasets.py` alone is **not** enough: it
-leaves the fact files under `facts/`, which the per-dataset configs do not reference.
+It fetches Disease-Gene, Protein-Chemical, and UMLS from the Hugging Face Hub (moving
+their background-KG files from `facts/` to the `background_knowledge/` layout the configs
+reference), and downloads **PharmGKB** from PharmGKB's public API and builds its
+deterministic train/valid/test split. The script is fail-fast and safe to re-run.
 
 The **mock** dataset used by the quick start (`data/mock/`) is already bundled — no
 download needed for it.
 
-> **Windows-native** has no bash. Run `uv run python download_datasets.py`, then
-> perform the reorg the script does: move `data/Disease-Gene/facts/` and
-> `data/Protein-Chemical/facts/` to `background_knowledge/` in each dataset, and
-> `data/umls/facts.txt` → `data/umls/background_knowledge/facts.txt`. Or use WSL / Git Bash.
+> Because PharmGKB is re-downloaded live and its split rebuilt locally, it may differ
+> slightly from the paper's frozen snapshot; the other three come from a fixed mirror.
 
-PharmGKB has its own acquisition + split pipeline (Unix `bash/` scripts,
-author-only — see `bash/setup_pharmgkb.sh`).
+> **Windows-native** has no bash — run the underlying steps directly: `uv run python
+> download_datasets.py` (then move each `data/<ds>/facts/` to `background_knowledge/`,
+> and `data/umls/facts.txt` → `data/umls/background_knowledge/facts.txt`), then
+> `uv run python scripts/preprocessing/pharmgkb/download_pharmgkb.py` and
+> `uv run python scripts/preprocessing/pharmgkb/preprocess_pharmgkb.py`. Or use WSL / Git Bash.
 
 ## Reproducing real dataset results
 
@@ -170,10 +172,9 @@ uv run python -m scripts.training.summarize_runs results/my_run --csv summary.cs
 
 > `scripts/training/run.py` is kept as a backwards-compatible shim that
 > re-exports `biodirfuse.cli.train`; prefer `uv run biodirfuse-train` for new
-> work. The author-only, Unix-only scripts under `bash/`
-> (`setup_pharmgkb.sh`, `relation_preprocessing.sh`,
-> `pretrain_check_datasets.sh`) are not part of the portable public reproduction
-> path.
+> work. `bash/relation_preprocessing.sh` (LLM-assisted relation canonicalization
+> from raw sources) is an author-only, Unix-only step and is not needed for the
+> standard reproduction flow.
 
 ## Interactive demo
 

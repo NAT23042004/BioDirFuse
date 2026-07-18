@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# Download the Disease-Gene / Protein-Chemical / UMLS datasets from the Hugging Face
-# Hub and reorganize them into the on-disk layout the configs expect: background-KG
-# files under background_knowledge/, not the facts/ folder download_datasets.py writes.
+# Download and prepare ALL datasets used by BioDirFuse into data/:
+#   - Disease-Gene / Protein-Chemical / UMLS : Hugging Face mirror, then move the
+#     background-KG files from facts/ to background_knowledge/ (what the configs use).
+#   - PharmGKB                               : PharmGKB's public API, then build the
+#     deterministic train/valid/test split.
 #
-# Fail-fast: `set -e` aborts before the reorg (and before "Done!") if the download
-# fails. Retry-safe: the reorg is idempotent, so re-running is harmless.
+# Fail-fast: `set -e` aborts on any failure, and PharmGKB output is verified explicitly
+# (its scripts log-and-return rather than exit non-zero). Retry-safe: every step is
+# idempotent, so re-running is harmless.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-echo "Downloading datasets..."
+# ---- 1/2  Hugging Face datasets: Disease-Gene / Protein-Chemical / UMLS ----
+echo "[1/2] Downloading Disease-Gene / Protein-Chemical / UMLS from the Hugging Face Hub..."
 uv run download_datasets.py
 
-echo "Standardizing directory structure (facts/ -> background_knowledge/)..."
-
-# Move a dataset's downloaded facts/ dir into background_knowledge/. Idempotent:
-# absent facts/ means it was already reorganized; a re-download recreates facts/ and
-# its contents are merged into the existing background_knowledge/.
+echo "      Standardizing layout (facts/ -> background_knowledge/)..."
+# Move a dataset's downloaded facts/ dir into background_knowledge/. Idempotent: absent
+# facts/ means it was already reorganized; a re-download's facts/ is merged into the
+# existing background_knowledge/.
 reorg_facts_dir() {
   local ds="$1"
   local src="data/${ds}/facts"
@@ -24,12 +27,11 @@ reorg_facts_dir() {
     mkdir -p "$dst"
     mv "$src"/* "$dst"/
     rmdir "$src"
-    echo "  ${ds}: facts/ -> background_knowledge/"
+    echo "        ${ds}: facts/ -> background_knowledge/"
   else
-    echo "  ${ds}: already organized"
+    echo "        ${ds}: already organized"
   fi
 }
-
 reorg_facts_dir "Disease-Gene"
 reorg_facts_dir "Protein-Chemical"
 
@@ -37,9 +39,25 @@ reorg_facts_dir "Protein-Chemical"
 if [ -f "data/umls/facts.txt" ]; then
   mkdir -p "data/umls/background_knowledge"
   mv "data/umls/facts.txt" "data/umls/background_knowledge/facts.txt"
-  echo "  umls: facts.txt -> background_knowledge/facts.txt"
+  echo "        umls: facts.txt -> background_knowledge/facts.txt"
 else
-  echo "  umls: already organized"
+  echo "        umls: already organized"
 fi
 
-echo "Done! Datasets are in data/ with the background_knowledge/ layout."
+# ---- 2/2  PharmGKB: download from the PharmGKB API + build deterministic splits ----
+echo "[2/2] Downloading and preprocessing PharmGKB..."
+uv run python scripts/preprocessing/pharmgkb/download_pharmgkb.py
+uv run python scripts/preprocessing/pharmgkb/preprocess_pharmgkb.py
+
+# download_pharmgkb.py / preprocess_pharmgkb.py log-and-return on error (exit 0), so
+# verify the expected output explicitly to keep the whole path fail-fast.
+for rel in raw/relationships.tsv entities.txt relations.txt train.txt valid.txt test.txt; do
+  if [ ! -f "data/pharmgkb/${rel}" ]; then
+    echo "ERROR: PharmGKB step did not produce data/pharmgkb/${rel}." >&2
+    echo "       Is the PharmGKB API (https://api.pharmgkb.org) reachable?" >&2
+    exit 1
+  fi
+done
+
+echo "Done! data/ now has Disease-Gene, Protein-Chemical, UMLS, and PharmGKB"
+echo "(the mock dataset is bundled and needs no download)."
