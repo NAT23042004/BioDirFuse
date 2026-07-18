@@ -3,7 +3,7 @@ name = "biodirfuse"
 version = "0.1.0"
 description = "Knowledge graph completion for biomedical link prediction"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.12"
 dependencies = [
     "loguru>=0.7.3",
     "numpy==1.26.4",

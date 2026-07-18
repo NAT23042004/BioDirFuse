@@ -15,7 +15,8 @@ Prefer to try it yourself? **[Open the live demo on Hugging Face Spaces](https:/
 
 ### Prerequisites
 
-- **Python 3.10–3.12** (the project targets 3.10).
+- **Python 3.10 or 3.11** (the project targets 3.10). `torch==2.1.0` and the PyG
+  `torch-scatter` wheels have no cp312 build, so **Python 3.12 is not supported**.
 - **[uv](https://docs.astral.sh/uv/)** for dependency and environment management.
 - ~40 MB for datasets; a GPU is recommended for full training but CPU works for
   the bundled mock quick-run and inference.
