@@ -65,8 +65,10 @@ def preprocess_pharmgkb(raw_path="data/pharmgkb/raw/relationships.tsv", output_d
     try:
         df = pd.read_csv(raw_path, sep="\t")
     except Exception as e:
+        # Raise (not return) so a missing/unreadable raw file fails loudly instead of
+        # silently producing no output (or reusing a stale split).
         logger.error(f"Failed to load file: {e}")
-        return
+        raise
 
     # Columns: Entity1_id, Entity1_name, Entity1_type, Entity2_id, Entity2_name, Entity2_type, Evidence, Association, PK, PD, PMIDs
     # We will use Entity1_id and Entity2_id as entity identifiers

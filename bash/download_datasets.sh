@@ -49,8 +49,8 @@ echo "[2/2] Downloading and preprocessing PharmGKB..."
 uv run python scripts/preprocessing/pharmgkb/download_pharmgkb.py
 uv run python scripts/preprocessing/pharmgkb/preprocess_pharmgkb.py
 
-# download_pharmgkb.py / preprocess_pharmgkb.py log-and-return on error (exit 0), so
-# verify the expected output explicitly to keep the whole path fail-fast.
+# The scripts above raise on failure (set -e aborts before any stale data is reused);
+# this final check is a safety net that the expected output was fully written.
 for rel in raw/relationships.tsv entities.txt relations.txt train.txt valid.txt test.txt; do
   if [ ! -f "data/pharmgkb/${rel}" ]; then
     echo "ERROR: PharmGKB step did not produce data/pharmgkb/${rel}." >&2

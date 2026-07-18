@@ -13,17 +13,16 @@ def download_pharmgkb(target_dir="data/pharmgkb/raw"):
     logger.info(f"Downloading PharmGKB relationships from {url}...")
     try:
         response = requests.get(url, stream=True)
-        if response.status_code == 200:
-            with open(zip_path, "wb") as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    f.write(chunk)
-            logger.success("Download complete.")
-        else:
-            logger.error(f"Failed to download PharmGKB. Status code: {response.status_code}")
-            return
+        response.raise_for_status()
+        with open(zip_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                f.write(chunk)
+        logger.success("Download complete.")
     except Exception as e:
+        # Raise (not return) so callers/set -e see the failure instead of silently
+        # falling through to preprocessing on a stale relationships.tsv from a prior run.
         logger.error(f"Error during download: {e}")
-        return
+        raise
 
     logger.info("Extracting relationships.tsv...")
     try:
@@ -33,6 +32,7 @@ def download_pharmgkb(target_dir="data/pharmgkb/raw"):
         logger.success(f"PharmGKB raw data ready in {target_dir}")
     except Exception as e:
         logger.error(f"Error during extraction: {e}")
+        raise
 
 
 if __name__ == "__main__":
