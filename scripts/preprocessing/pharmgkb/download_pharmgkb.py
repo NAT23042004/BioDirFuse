@@ -7,7 +7,7 @@ from loguru import logger
 
 def download_pharmgkb(target_dir="data/pharmgkb/raw"):
     os.makedirs(target_dir, exist_ok=True)
-    url = "https://api.pharmgkb.org/v1/download/file/data/relationships.zip"
+    url = "https://api.clinpgx.org/v1/download/file/data/relationships.zip"
     zip_path = os.path.join(target_dir, "relationships.zip")
 
     logger.info(f"Downloading PharmGKB relationships from {url}...")
