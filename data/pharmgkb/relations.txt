@@ -1,0 +1,7 @@
+ambiguous
+associated
+not associated
+rev_ambiguous
+rev_associated
+rev_not associated
+self_loop

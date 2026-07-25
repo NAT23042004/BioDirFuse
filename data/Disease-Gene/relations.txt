@@ -1,0 +1,7 @@
+disease_gene
+chemical_gene
+disease_drug_associations
+rev_disease_gene
+rev_chemical_gene
+rev_disease_drug_associations
+self_loop
